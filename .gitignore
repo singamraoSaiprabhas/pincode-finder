@@ -1,0 +1,4 @@
+convert.py
+__pycache__/
+*.pyc
+.env

@@ -3,105 +3,81 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>India PIN Code Finder</title>
-  <style>
-    body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: #f4f6f8;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      margin: 0;
-    }
-    .card {
-      background: #fff;
-      padding: 2rem;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-      width: 100%;
-      max-width: 400px;
-    }
-    h1 { margin-top: 0; font-size: 1.4rem; color: #1a1a1a; }
-    .search-box { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
-    input {
-      flex: 1;
-      padding: 0.7rem;
-      font-size: 1rem;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-    }
-    button {
-      padding: 0.7rem 1.2rem;
-      font-size: 1rem;
-      background: #2563eb;
-      color: #fff;
-      border: none;
-      border-radius: 6px;
-      cursor: pointer;
-    }
-    button:hover { background: #1d4ed8; }
-    .result {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 8px;
-      padding: 1rem;
-      display: none;
-    }
-    .result p { margin: 0.4rem 0; }
-    .error { color: #dc2626; font-size: 0.95rem; display: none; }
-  </style>
+  <title>Locate Your Pincode</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
-  <div class="card">
-    <h1>India PIN Code Lookup</h1>
-    <div class="search-box">
-      <input type="text" id="pinInput" maxlength="6" placeholder="e.g., 500001" />
-      <button onclick="searchPin()">Search</button>
-    </div>
-    <p id="error" class="error"></p>
-    <div id="result" class="result">
-      <p><strong>PIN Code:</strong> <span id="resPin"></span></p>
-      <p><strong>Region:</strong> <span id="resRegion"></span></p>
-      <p><strong>City / District:</strong> <span id="resCity"></span></p>
-      <p><strong>State:</strong> <span id="resState"></span></p>
-    </div>
-  </div>
+  <div class="top-stripe" aria-hidden="true"></div>
 
-  <script>
-    const input = document.getElementById("pinInput");
-    input.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") searchPin();
-    });
+  <main class="container">
+    <header class="page-header">
+      <h1>Locate Your Pincode</h1>
+        <p class="subtitle">
+          Enter a 6-digit Indian pincode to check its region, district, and state.
+        </p>
+</header>
+    </header>
 
-    async function searchPin() {
-      const pin = input.value.trim();
-      const errorEl = document.getElementById("error");
-      const resultEl = document.getElementById("result");
+    <section class="lookup-panel" aria-label="PIN code search">
+      <form id="lookupForm" class="search-form" novalidate>
+        <label for="pinInput" class="field-label">6-Digit PIN Code</label>
+        <div class="input-row">
+          <input
+            type="text"
+            id="pinInput"
+            name="pin"
+            inputmode="numeric"
+            autocomplete="postal-code"
+            maxlength="6"
+            placeholder="500001"
+            aria-describedby="statusMsg"
+            required
+          />
+          <button type="submit" id="searchBtn">SEARCH</button>
+        </div>
+      </form>
 
-      errorEl.style.display = "none";
-      resultEl.style.display = "none";
+      <div class="sample-row">
+        <span class="sample-label">Try:</span>
+        <button type="button" class="sample-chip" data-pin="500001">500001</button>
+        <button type="button" class="sample-chip" data-pin="110001">110001</button>
+        <button type="button" class="sample-chip" data-pin="400001">400001</button>
+        <button type="button" class="sample-chip" data-pin="600001">600001</button>
+      </div>
 
-      try {
-        const res = await fetch(`/api/pincode/${encodeURIComponent(pin)}`);
-        const data = await res.json();
+      <p id="statusMsg" class="status-msg" role="alert" aria-live="polite"></p>
+    </section>
 
-        if (!res.ok) {
-          errorEl.textContent = data.error || "Lookup failed.";
-          errorEl.style.display = "block";
-          return;
-        }
+    <section id="resultPanel" class="result-panel" hidden aria-live="polite">
+      <div class="result-header">
+        <span class="result-tag">Directory Record</span>
+        <span id="resPinBadge" class="pin-badge"></span>
+      </div>
 
-        document.getElementById("resPin").textContent = data.pincode;
-        document.getElementById("resRegion").textContent = data.region;
-        document.getElementById("resCity").textContent = data.city;
-        document.getElementById("resState").textContent = data.state;
-        resultEl.style.display = "block";
-      } catch {
-        errorEl.textContent = "Could not connect to the server.";
-        errorEl.style.display = "block";
-      }
-    }
-  </script>
+      <dl class="result-grid">
+        <div class="result-cell">
+          <dt>Postal Region</dt>
+          <dd id="resRegion">—</dd>
+        </div>
+        <div class="result-cell">
+          <dt>District / City</dt>
+          <dd id="resCity">—</dd>
+        </div>
+        <div class="result-cell">
+          <dt>State / UT</dt>
+          <dd id="resState">—</dd>
+        </div>
+        <div class="result-cell">
+          <dt>PIN Code</dt>
+          <dd id="resPin" class="mono">—</dd>
+        </div>
+      </dl>
+    </section>
+
+    <footer class="page-footer">
+      Data source: Department of Posts, Open Government Data (data.gov.in).
+    </footer>
+  </main>
 </body>
 </html>
